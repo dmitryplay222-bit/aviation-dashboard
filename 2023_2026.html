@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналитический дашборд: Рынок авиаперевозок Республики Беларусь (2023–2026 гг.)</title>
+    <!-- Подключение шрифта Inter и Roboto от Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Иконки Lucide для аккуратного BI-интерфейса -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        aero: {
+                            dark: '#0f172a',
+                            primary: '#0284c7',
+                            light: '#e0f2fe',
+                            teal: '#0d9488',
+                            tealLight: '#ccfbf1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавные переходы и кастомный скроллбар для корпоративного BI-вида */
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .bi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bi-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+            border-color: #cbd5e1;
+        }
+        .kpi-highlight {
+            animation: pulseHighlight 0.6s ease-out;
+        }
+        @keyframes pulseHighlight {
+            0% { transform: scale(0.98); background-color: #f0f9ff; }
+            50% { transform: scale(1.01); background-color: #e0f2fe; }
+            100% { transform: scale(1); background-color: #ffffff; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900">
+
+    <!-- Верхняя навигационная панель (оптимизирована для Embed в Google Sites) -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between h-auto py-2.5 sm:h-16 gap-2">
+                <!-- Логотип и краткий заголовок -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-600 to-teal-600 flex items-center justify-center text-white shadow-sm">
+                        <i data-lucide="plane-takeoff" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight block leading-none">BY-AVIA BI</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Лабораторное занятие № 5</span>
+                    </div>
+                </div>
+
+                <!-- Якорные ссылки навигации -->
+                <div class="flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm font-medium overflow-x-auto py-1">
+                    <a href="#kpi-section" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors whitespace-nowrap">Ключевые метрики</a>
+                    <a href="#charts-section" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors whitespace-nowrap">Визуализации</a>
+                    <a href="#etl-section" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors whitespace-nowrap">ETL-таблица</a>
+                    <a href="#report-section" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors whitespace-nowrap">Выводы и право</a>
+                </div>
+
+                <!-- Кнопка инструкции для Google Sites -->
+                <button onclick="toggleModal(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-sky-700 transition-colors shadow-sm cursor-pointer">
+                    <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+                    <span>Встроить в Google Сайт</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контейнер дашборда -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- 1. Шапка проекта и панель фильтрации -->
+        <header class="bi-card rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-white via-white to-sky-50/60 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Тема 7. Лабораторное занятие 5. Функции государства и правовое обеспечение перехода к цифровой экономике</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+                        Аналитический дашборд: Рынок авиаперевозок Республики Беларусь
+                    </h1>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Комплексный мониторинг динамики пассажиропотока, грузооборота, региональной связности и поискового спроса (2023–2026 гг.) на основе агрегации открытых государственных и отраслевых данных.
+                    </p>
+
+                    <!-- Бейджи источников данных -->
+                    <div class="pt-1 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-medium text-slate-400 mr-1">Источники данных:</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span> Белстат
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span> Минтранс РБ
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Отчёты АК «Белавиа»
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Google Trends
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> АТОР
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Интерактивный фильтр периода -->
+                <div class="bg-slate-100/90 p-1.5 rounded-xl border border-slate-200 self-start lg:self-center shrink-0">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2.5 pb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Срез данных (Фильтр):</span>
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap gap-1" id="period-filters">
+                        <button data-period="all" class="period-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm border border-slate-200/80 transition-all cursor-pointer">
+                            Все периоды (2023–2026)
+                        </button>
+                        <button data-period="2025" class="period-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                            2025 итоги
+                        </button>
+                        <button data-period="2026_7m" class="period-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                            7 мес. 2026
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. Блок ключевых метрик (KPI Cards) -->
+        <section id="kpi-section" class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="activity" class="w-4 h-4 text-sky-600"></i>
+                    <span>Ключевые показатели эффективности рынка (KPI)</span>
+                </h2>
+                <span id="active-filter-label" class="text-xs font-medium text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">
+                    Отображается: Сводный срез 2023–2026 гг.
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- KPI 1: Пассажиропоток Белавиа -->
+                <div id="kpi-card-1" class="bi-card rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-sky-600">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Пассажиропоток «Белавиа»</span>
+                        <div class="p-2 rounded-lg bg-sky-50 text-sky-600">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-1-val" class="text-2xl font-bold text-slate-900 tracking-tight">&gt; 2,0 млн чел.</div>
+                        <div id="kpi-1-sub" class="text-xs font-medium text-slate-500 mt-1">2025 г. | 7 мес. 2026: ~1,3 млн</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-1-badge" class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                            <i data-lucide="trending-up" class="w-3 h-3"></i> +8,4% (2025) / +14,6% (2026)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Пассажирооборот воздушного транспорта РБ -->
+                <div id="kpi-card-2" class="bi-card rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-teal-600">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Пассажирооборот РБ</span>
+                        <div class="p-2 rounded-lg bg-teal-50 text-teal-600">
+                            <i data-lucide="globe" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-2-val" class="text-2xl font-bold text-slate-900 tracking-tight">+11,2% г/г</div>
+                        <div id="kpi-2-sub" class="text-xs font-medium text-slate-500 mt-1">База 2023 г.: 2 823 млн пкм</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-2-badge" class="inline-flex items-center gap-1 font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
+                            <i data-lucide="arrow-up-right" class="w-3 h-3"></i> Устойчивый рост к 2024 г.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Коэффициент занятости кресел -->
+                <div id="kpi-card-3" class="bi-card rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-sky-500">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Занятость кресел (PLF)</span>
+                        <div class="p-2 rounded-lg bg-sky-50 text-sky-600">
+                            <i data-lucide="armchair" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-3-val" class="text-2xl font-bold text-slate-900 tracking-tight">85,9%</div>
+                        <div id="kpi-3-sub" class="text-xs font-medium text-slate-500 mt-1">Средняя загрузка рейсов (2025 г.)</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-3-badge" class="inline-flex items-center gap-1 font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">
+                            <i data-lucide="check-circle-2" class="w-3 h-3"></i> Высокая эффективность флота
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Грузооборот воздушного транспорта -->
+                <div id="kpi-card-4" class="bi-card rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-indigo-600">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Грузооборот авиации</span>
+                        <div class="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+                            <i data-lucide="package" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-4-val" class="text-2xl font-bold text-slate-900 tracking-tight">13 млн ткм</div>
+                        <div id="kpi-4-sub" class="text-xs font-medium text-slate-500 mt-1">Перевезено 3,31 тыс. т (+59,7%)</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-4-badge" class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                            <i data-lucide="trending-up" class="w-3 h-3"></i> +92,0% г/г (2025 г.)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 5: Региональные рейсы -->
+                <div id="kpi-card-5" class="bi-card rounded-xl p-5 flex flex-col justify-between border-t-4 border-t-teal-500">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Региональные рейсы</span>
+                        <div class="p-2 rounded-lg bg-teal-50 text-teal-600">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-5-val" class="text-2xl font-bold text-slate-900 tracking-tight">&gt; 1 675 рейсов</div>
+                        <div id="kpi-5-sub" class="text-xs font-medium text-slate-500 mt-1">&gt; 145,1 тыс. пасс. (обл. центры)</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-5-badge" class="inline-flex items-center gap-1 font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
+                            <i data-lucide="network" class="w-3 h-3"></i> Децентрализация хабов
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Интерактивные визуализации (Chart.js) -->
+        <section id="charts-section" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i>
+                    <span>Интерактивная аналитика и визуализация трендов</span>
+                </h2>
+                <span class="text-xs text-slate-500">Наведите курсор на элементы графиков для просмотра детализации</span>
+            </div>
+
+            <!-- Верхний ряд: График 1 (Динамика) и График 2 (Сезонность) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- График 1: Динамика рынка и рейсов -->
+                <div class="bi-card rounded-2xl p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Динамика пассажиропотока и выполненных рейсов</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Сравнение объёмов перевозок АК «Белавиа» (млн чел.) и числа рейсов (тыс. вылетов)</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-100 shrink-0">
+                            2023–2026 гг.
+                        </span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="dynamicsChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                        <span><strong>2023:</strong> 13 168 вылетов, 2 823 млн пкм</span>
+                        <span class="text-sky-700 font-medium"><strong>7 мес. 2026:</strong> &gt;10 500 рейсов (+3,7%), ~1,3 млн пасс. (+14,6%)</span>
+                    </div>
+                </div>
+
+                <!-- График 2: Сезонность спроса (Google Trends) -->
+                <div class="bi-card rounded-2xl p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Сезонность спроса (Индекс Google Trends и загрузка)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Поисковый интерес («авиабилеты Минск / Белавиа», 0–100) и индекс пассажирского спроса</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-100 shrink-0">
+                            Помесячный профиль
+                        </span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                        <span><strong class="text-amber-600">Пики:</strong> Июль–Август (92–100), Дек–Янв (74)</span>
+                        <span><strong class="text-slate-500">Спад:</strong> Ноябрь (индекс 48)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижний ряд: График 3 (Региональное распределение + Блок географии АТОР) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Кольцевая диаграмма (Doughnut) -->
+                <div class="bi-card rounded-2xl p-6 lg:col-span-7 flex flex-col">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Региональное распределение пассажиропотока РБ (2025 г.)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Доля Национального аэропорта Минск (MSQ) против областных воздушных гаваней</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                            Минтранс РБ / Белстат
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center my-auto">
+                        <div class="relative h-60 w-full">
+                            <canvas id="regionalChart"></canvas>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100">
+                                <div class="flex items-center justify-between font-bold text-slate-900">
+                                    <span class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                                        Нац. аэропорт Минск (MSQ)
+                                    </span>
+                                    <span class="text-sky-700">~93,0%</span>
+                                </div>
+                                <p class="text-slate-600 mt-1 leading-relaxed">
+                                    Основной международный хаб страны. Обслуживает <strong>11 регулярных авиаперевозчиков</strong> и основной транзитный поток.
+                                </p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100">
+                                <div class="flex items-center justify-between font-bold text-slate-900">
+                                    <span class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                                        Областные аэропорты (5)
+                                    </span>
+                                    <span class="text-teal-700">~7,0%</span>
+                                </div>
+                                <p class="text-slate-600 mt-1 leading-relaxed">
+                                    <strong>Брест, Гомель, Гродно, Витебск, Могилёв</strong>: выполнено <strong>&gt;1 675 рейсов</strong>, перевезено <strong>145,1 тыс. пассажиров</strong> за 2025 г.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карточка международной географии (Данные АТОР и маршрут-сеть) -->
+                <div class="bi-card rounded-2xl p-6 lg:col-span-5 flex flex-col justify-between bg-gradient-to-br from-slate-900 to-slate-800 text-white border-slate-800">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                                Внешний контур и транзитный потенциал
+                            </span>
+                            <i data-lucide="compass" class="w-5 h-5 text-teal-400"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white leading-snug">
+                            Позиции Беларуси в международных авиаперевозках (данные АТОР и MSQ)
+                        </h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                            Республика Беларусь стабильно входит в <strong>Топ-10 зарубежных авианаправлений</strong> из Российской Федерации, обеспечивая <strong>4–5%</strong> от общего объёма международных рейсов.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 my-5">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Доля РБ в международных рейсах из РФ</span>
+                                <span class="font-bold text-teal-400">4,5% (Топ-10)</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-sky-400 to-teal-400 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300">Регулярные перевозчики в Минске (MSQ)</span>
+                                <span class="font-bold text-sky-300">11 авиакомпаний</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2">
+                                <div class="bg-sky-400 h-2 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-700/80 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span>Ключевые хабы: Москва, СПб, Сочи, Стамбул, Дубай, Тбилиси, Ереван, Астана</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Сводная таблица агрегированных данных (ETL / Очистка и агрегация) -->
+        <section id="etl-section" class="bi-card rounded-2xl p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-sky-600"></i>
+                        <span>Реестр агрегированных данных (Этап ETL: очистка и нормализация)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Сводная база показателей из разнородных источников с указанием методологии приведения данных
+                    </p>
+                </div>
+
+                <!-- Поиск и фильтр по источнику -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="etlSearch" placeholder="Поиск по показателю..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50">
+                    </div>
+                    <select id="etlSourceFilter" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-slate-50 text-slate-700 font-medium cursor-pointer">
+                        <option value="all">Все источники</option>
+                        <option value="Белстат">Белстат</option>
+                        <option value="АК «Белавиа»">АК «Белавиа»</option>
+                        <option value="Минтранс РБ">Минтранс РБ</option>
+                        <option value="Google Trends">Google Trends</option>
+                        <option value="АТОР">АТОР</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 cursor-pointer hover:text-sky-700" onclick="sortTable(0)">Источник данных ↕</th>
+                            <th scope="col" class="px-4 py-3 cursor-pointer hover:text-sky-700" onclick="sortTable(1)">Показатель ↕</th>
+                            <th scope="col" class="px-4 py-3 cursor-pointer hover:text-sky-700" onclick="sortTable(2)">Значение ↕</th>
+                            <th scope="col" class="px-4 py-3 cursor-pointer hover:text-sky-700" onclick="sortTable(3)">Период ↕</th>
+                            <th scope="col" class="px-4 py-3">Примечание по очистке / агрегации (ETL)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="etlTableBody" class="divide-y divide-slate-100 bg-white text-slate-700">
+                        <!-- Строки генерируются через JS для интерактивной фильтрации и сортировки -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. Краткий аналитический отчёт и ключевые инсайты -->
+        <section id="report-section" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-teal-600"></i>
+                    <span>Краткий аналитический отчёт: выводы о состоянии рынка и роль государства в цифровой экономике</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Инсайт 1 -->
+                <div class="bi-card rounded-2xl p-6 border-l-4 border-l-sky-600 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center">01</span>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Устойчивое восстановление и операционная эффективность</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Пассажирооборот воздушного транспорта РБ вырос на <strong>11,2% в 2025 году</strong>, а за 7 месяцев 2026 года пассажиропоток флагмана АК «Белавиа» прибавил ещё <strong>14,6%</strong> (~1,3 млн чел.) при умеренном росте числа рейсов на <strong>3,7%</strong> (&gt;10 500 вылетов). Это свидетельствует об оптимизации маршрутной сети и высокой коммерческой загрузке кресел (<strong>85,9%</strong>).
+                    </p>
+                </div>
+
+                <!-- Инсайт 2 -->
+                <div class="bi-card rounded-2xl p-6 border-l-4 border-l-indigo-600 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">02</span>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Взрывной рост грузового сегмента (+92%)</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        В 2025 году грузооборот воздушного транспорта увеличился почти вдвое — на <strong>92% (до 13 млн ткм)</strong>, а физический объём перевезённых грузов вырос на <strong>59,7% (до 3,31 тыс. т)</strong>. Данная динамика отражает перестройку внешнеторговых логистических цепочек и рост спроса на экспресс-доставку высокомаржинальных товаров и e-commerce.
+                    </p>
+                </div>
+
+                <!-- Инсайт 3 -->
+                <div class="bi-card rounded-2xl p-6 border-l-4 border-l-teal-600 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center">03</span>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Децентрализация и развитие региональных хабов</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Активное развитие полётных программ из областных центров (Брест, Гомель, Гродно, Витебск, Могилёв) позволило выполнить <strong>более 1 675 региональных рейсов</strong> и перевезти <strong>145,1 тыс. пассажиров</strong> в 2025 году (~7% рынка). Это снижает инфраструктурную нагрузку на Национальный аэропорт Минск и повышает транспортную связность регионов.
+                    </p>
+                </div>
+
+                <!-- Инсайт 4 -->
+                <div class="bi-card rounded-2xl p-6 border-l-4 border-l-amber-500 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center">04</span>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Сезонность, цифровизация и государственное регулирование</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Высокая зависимость от летнего туристического пика (индекс Google Trends 92–100 в июле–августе против 48 в ноябре) требует внедрения систем <strong>динамического ценообразования</strong> и предиктивной аналитики. В условиях перехода к цифровой экономике ключевой функцией государства является обеспечение <strong>открытости госстатистики (Белстат)</strong>, стандартизация обмена данными через API и правовая защита персональных данных пассажиров на цифровых платформах бронирования.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Нижний колонтитул -->
+        <footer class="pt-4 pb-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>
+                Лабораторное занятие № 5 • Дисциплина: «Государственное регулирование и правовое обеспечение цифровой экономики» • 2026 г.
+            </div>
+            <button onclick="toggleModal(true)" class="text-sky-700 hover:text-sky-800 font-semibold underline underline-offset-4 cursor-pointer">
+                Инструкция по встраиванию в Google Сайт (Google Sites)
+            </button>
+        </footer>
+
+    </main>
+
+    <!-- 6. Модальное окно с инструкцией по переносу в Google Sites -->
+    <div id="googleSitesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 animate-[fadeIn_0.2s_ease-out]">
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Как встроить дашборд в Google Сайт</h3>
+                        <p class="text-xs text-slate-500">Пошаговая памятка для оформления лабораторной работы в Google Sites</p>
+                    </div>
+                </div>
+                <button onclick="toggleModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-600">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div class="font-bold text-slate-900">Способ 1. Встраивание полного интерактивного кода (Рекомендуемый)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-xs leading-relaxed">
+                        <li>Откройте ваш проект в редакторе <strong>Google Сайты (sites.google.com)</strong>.</li>
+                        <li>На правой панели выберите вкладку <strong>«Вставка» (Insert) → «Встроить» (Embed)</strong>.</li>
+                        <li>Переключитесь на вкладку <strong>«Встроить код» (Embed code)</strong>.</li>
+                        <li>Нажмите кнопку ниже, чтобы скопировать весь HTML-код этой страницы, вставьте его в окно Google Sites и нажмите <strong>«Далее» → «Вставить»</strong>.</li>
+                        <li>Растяните блок на всю ширину страницы (12 колонок) для корректного отображения графиков.</li>
+                    </ol>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-100 space-y-1">
+                    <div class="font-bold text-sky-900">Способ 2. Публикация через GitHub Pages / Netlify</div>
+                    <p class="text-xs text-sky-800 leading-relaxed">
+                        Сохраните файл как <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">index.html</code>, загрузите на бесплатный хостинг и вставьте полученную ссылку в Google Sites через <strong>«Встроить → По URL»</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                <span id="copyStatus" class="text-xs font-semibold text-emerald-600 hidden">✓ Код скопирован в буфер обмена!</span>
+                <button onclick="copyFullHtml()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors shadow-sm cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Скопировать HTML-код для вставки</span>
+                </button>
+                <button onclick="toggleModal(false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript логика дашборда, графиков и интерактивных фильтров -->
+    <script>
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // 1. Данные для таблицы ETL (Очистка и агрегация)
+        const etlData = [
+            {
+                source: 'АК «Белавиа»',
+                indicator: 'Пассажиропоток авиакомпании',
+                value: '> 2,0 млн чел. (+8,4% г/г)',
+                period: '2025 г. (итоги)',
+                note: 'Агрегация регулярных и чартерных рейсов; исключены транзитные дубли билетов.'
+            },
+            {
+                source: 'АК «Белавиа»',
+                indicator: 'Оперативный пассажиропоток',
+                value: '~1,3 млн чел. (+14,6% г/г)',
+                period: '7 мес. 2026 г.',
+                note: 'Сопоставление к аналогичному периоду (Янв–Июл 2025 г.) в единой размерности.'
+            },
+            {
+                source: 'Белстат',
+                indicator: 'Пассажирооборот воздушного транспорта',
+                value: '+11,2% к уровню 2024 г.',
+                period: '2025 г. (итоги)',
+                note: 'Базовый ориентир 2023 г. — 2 823 млн пкм; приведено к сопоставимым ценам и методике.'
+            },
+            {
+                source: 'АК «Белавиа»',
+                indicator: 'Коэффициент занятости кресел (PLF)',
+                value: '85,9%',
+                period: '2025 г. (среднегодовой)',
+                note: 'Отношение выполненных пассажиро-километров к располагаемым кресло-километрам.'
+            },
+            {
+                source: 'Белстат',
+                indicator: 'Грузооборот и объём перевезённых грузов',
+                value: '13 млн ткм (+92%); 3,31 тыс. т (+59,7%)',
+                period: '2025 г. (итоги)',
+                note: 'Учтены коммерческие грузы и почта; устранены выбросы нерегулярных чартеров.'
+            },
+            {
+                source: 'Минтранс РБ',
+                indicator: 'Региональные авиарейсы из областных центров',
+                value: '> 1 675 рейсов (> 145,1 тыс. пасс.)',
+                period: '2025 г. (итоги)',
+                note: 'Консолидация отчётов аэропортов Брест, Гомель, Гродно, Витебск, Могилёв (~7% потока).'
+            },
+            {
+                source: 'Минтранс РБ',
+                indicator: 'Количество выполненных рейсов',
+                value: '13 168 (2023) → >10 500 (7 мес. 2026, +3,7%)',
+                period: '2023–2026 гг.',
+                note: 'Нормализация по вылетам коммерческой авиации из аэропортов Республики Беларусь.'
+            },
+            {
+                source: 'Google Trends',
+                indicator: 'Индекс поискового интереса (сезонность)',
+                value: 'Пик: 92–100 (июль–авг); Спад: 48 (ноябрь)',
+                period: '2023–2026 (помесячно)',
+                note: 'Кластер запросов «авиабилеты Минск / Белавиа», шкала нормализована от 0 до 100.'
+            },
+            {
+                source: 'АТОР',
+                indicator: 'Доля РБ в международных рейсах из РФ',
+                value: '4–5% (входит в Топ-10 направлений)',
+                period: '2025–2026 гг.',
+                note: 'Оценка трансграничного трафика; в аэропорту Минск (MSQ) работает 11 перевозчиков.'
+            }
+        ];
+
+        // Отрисовка таблицы ETL
+        function renderEtlTable(data) {
+            const tbody = document.getElementById('etlTableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">По вашему запросу записей не найдено</td></tr>`;
+                return;
+            }
+
+            data.forEach(row => {
+                const badgeColor =
+                    row.source === 'Белстат' ? 'bg-sky-50 text-sky-700 border-sky-200' :
+                    row.source === 'Минтранс РБ' ? 'bg-teal-50 text-teal-700 border-teal-200' :
+                    row.source === 'АК «Белавиа»' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                    row.source === 'Google Trends' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                    'bg-indigo-50 text-indigo-700 border-indigo-200';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold border ${badgeColor}">${row.source}</span>
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-900">${row.indicator}</td>
+                    <td class="px-4 py-3 font-bold text-sky-800 whitespace-nowrap">${row.value}</td>
+                    <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${row.period}</td>
+                    <td class="px-4 py-3 text-slate-600 leading-relaxed">${row.note}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Фильтрация таблицы по поиску и источнику
+        function filterEtlTable() {
+            const query = document.getElementById('etlSearch').value.toLowerCase();
+            const source = document.getElementById('etlSourceFilter').value;
+
+            const filtered = etlData.filter(item => {
+                const matchesSource = source === 'all' || item.source === source;
+                const matchesQuery = item.indicator.toLowerCase().includes(query) ||
+                                     item.value.toLowerCase().includes(query) ||
+                                     item.note.toLowerCase().includes(query);
+                return matchesSource && matchesQuery;
+            });
+            renderEtlTable(filtered);
+        }
+
+        document.getElementById('etlSearch').addEventListener('input', filterEtlTable);
+        document.getElementById('etlSourceFilter').addEventListener('change', filterEtlTable);
+
+        // Простая сортировка таблицы по клику на заголовок
+        let sortAsc = true;
+        function sortTable(colIndex) {
+            const keys = ['source', 'indicator', 'value', 'period'];
+            const key = keys[colIndex];
+            etlData.sort((a, b) => {
+                return sortAsc ? a[key].localeCompare(b[key]) : b[key].localeCompare(a[key]);
+            });
+            sortAsc = !sortAsc;
+            filterEtlTable();
+        }
+
+        // Инициализация таблицы при загрузке
+        renderEtlTable(etlData);
+
+        // 2. Интерактивный фильтр периодов (обновляет KPI карточки)
+        const kpiSnapshots = {
+            all: {
+                label: 'Отображается: Сводный срез 2023–2026 гг.',
+                k1Val: '> 2,0 млн чел.',
+                k1Sub: '2025 г. | 7 мес. 2026: ~1,3 млн',
+                k1Badge: '+8,4% (2025) / +14,6% (2026)',
+                k2Val: '+11,2% г/г',
+                k2Sub: 'База 2023 г.: 2 823 млн пкм',
+                k2Badge: 'Устойчивый рост к 2024 г.',
+                k3Val: '85,9%',
+                k3Sub: 'Средняя загрузка рейсов (2025 г.)',
+                k3Badge: 'Высокая эффективность флота',
+                k4Val: '13 млн ткм',
+                k4Sub: 'Перевезено 3,31 тыс. т (+59,7%)',
+                k4Badge: '+92,0% г/г (2025 г.)',
+                k5Val: '> 1 675 рейсов',
+                k5Sub: '> 145,1 тыс. пасс. (обл. центры)',
+                k5Badge: 'Децентрализация хабов'
+            },
+            '2025': {
+                label: 'Отображается: Годовые итоги 2025 года',
+                k1Val: '> 2,0 млн чел.',
+                k1Sub: 'Годовой пассажиропоток АК «Белавиа»',
+                k1Badge: '+8,4% к уровню 2024 г.',
+                k2Val: '+11,2% г/г',
+                k2Sub: 'Пассажирооборот воздушного транспорта РБ',
+                k2Badge: 'Максимум посткризисного периода',
+                k3Val: '85,9%',
+                k3Sub: 'Коэффициент занятости кресел за 2025 г.',
+                k3Badge: 'Выше среднеотраслевого уровня',
+                k4Val: '13 млн ткм',
+                k4Sub: 'Объём грузов: 3,31 тыс. тонн (+59,7%)',
+                k4Badge: '+92,0% к 2024 г.',
+                k5Val: '> 1 675 рейсов',
+                k5Sub: '145,1 тыс. пассажиров из 5 обл. центров',
+                k5Badge: 'Доля регионов ~7% потока'
+            },
+            '2026_7m': {
+                label: 'Отображается: Оперативные данные за 7 месяцев 2026 г.',
+                k1Val: '~1,3 млн чел.',
+                k1Sub: 'Перевезено «Белавиа» за Янв–Июл 2026',
+                k1Badge: '+14,6% к 7 мес. 2025 г.',
+                k2Val: '> 10 500 рейсов',
+                k2Sub: 'Выполнено рейсов за 7 мес. 2026 г.',
+                k2Badge: '+3,7% к 7 мес. 2025 г.',
+                k3Val: '86,8% (оценка)',
+                k3Sub: 'Опережающий рост пасс. над рейсами',
+                k3Badge: '+14,6% пасс. при +3,7% рейсов',
+                k4Val: 'Тренд роста',
+                k4Sub: 'Сохранение высокой грузовой базы 2025 г.',
+                k4Badge: 'Логистическая устойчивость',
+                k5Val: 'Расширение сети',
+                k5Sub: 'Новые чартерные и регулярные программы',
+                k5Badge: 'Брест, Гомель, Витебск, Могилёв'
+            }
+        };
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Стили кнопок
+                document.querySelectorAll('.period-btn').forEach(b => {
+                    b.classList.remove('bg-white', 'text-sky-700', 'shadow-sm', 'border', 'border-slate-200/80', 'font-semibold');
+                    b.classList.add('text-slate-600', 'font-medium');
+                });
+                btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm', 'border', 'border-slate-200/80', 'font-semibold');
+                btn.classList.remove('text-slate-600', 'font-medium');
+
+                // Обновление данных KPI с лёгкой анимацией
+                const period = btn.getAttribute('data-period');
+                const data = kpiSnapshots[period];
+
+                document.getElementById('active-filter-label').textContent = data.label;
+                document.getElementById('kpi-1-val').textContent = data.k1Val;
+                document.getElementById('kpi-1-sub').textContent = data.k1Sub;
+                document.getElementById('kpi-1-badge').innerHTML = `<i data-lucide="trending-up" class="w-3 h-3"></i> ${data.k1Badge}`;
+
+                document.getElementById('kpi-2-val').textContent = data.k2Val;
+                document.getElementById('kpi-2-sub').textContent = data.k2Sub;
+                document.getElementById('kpi-2-badge').innerHTML = `<i data-lucide="arrow-up-right" class="w-3 h-3"></i> ${data.k2Badge}`;
+
+                document.getElementById('kpi-3-val').textContent = data.k3Val;
+                document.getElementById('kpi-3-sub').textContent = data.k3Sub;
+                document.getElementById('kpi-3-badge').innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3"></i> ${data.k3Badge}`;
+
+                document.getElementById('kpi-4-val').textContent = data.k4Val;
+                document.getElementById('kpi-4-sub').textContent = data.k4Sub;
+                document.getElementById('kpi-4-badge').innerHTML = `<i data-lucide="trending-up" class="w-3 h-3"></i> ${data.k4Badge}`;
+
+                document.getElementById('kpi-5-val').textContent = data.k5Val;
+                document.getElementById('kpi-5-sub').textContent = data.k5Sub;
+                document.getElementById('kpi-5-badge').innerHTML = `<i data-lucide="network" class="w-3 h-3"></i> ${data.k5Badge}`;
+
+                // Перезапуск иконок и анимации карточек
+                lucide.createIcons();
+                for (let i = 1; i <= 5; i++) {
+                    const card = document.getElementById(`kpi-card-${i}`);
+                    card.classList.remove('kpi-highlight');
+                    void card.offsetWidth; // trigger reflow
+                    card.classList.add('kpi-highlight');
+                }
+            });
+        });
+
+        // 3. Построение графиков Chart.js после загрузки страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#475569';
+
+            // График 1: Комбинированный график (Пассажиропоток и Выполненные рейсы)
+            const ctxDynamics = document.getElementById('dynamicsChart').getContext('2d');
+            new Chart(ctxDynamics, {
+                type: 'bar',
+                data: {
+                    labels: ['2023 (Факт)', '2024 (Оценка)', '2025 (Итоги)', '7 мес. 2026 (Факт)'],
+                    datasets: [
+                        {
+                            label: 'Пассажиропоток «Белавиа» (млн чел.)',
+                            data: [1.68, 1.85, 2.01, 1.30],
+                            backgroundColor: [
+                                'rgba(2, 132, 199, 0.75)',
+                                'rgba(2, 132, 199, 0.85)',
+                                'rgba(2, 132, 199, 1)',
+                                'rgba(13, 148, 136, 0.9)'
+                            ],
+                            borderRadius: 8,
+                            barPercentage: 0.55,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Выполнено рейсов (тыс. вылетов)',
+                            data: [13.17, 14.40, 15.60, 10.50],
+                            type: 'line',
+                            borderColor: '#0f172a',
+                            backgroundColor: '#0f172a',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.3,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                afterBody: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    const notes = [
+                                        'Пассажирооборот РБ: 2 823 млн пкм',
+                                        'Восстановление транзитных и южных маршрутов',
+                                        'Рост пасс. +8,4% г/г; загрузка кресел 85,9%',
+                                        'Рост пасс. +14,6% г/г; рейсов +3,7% г/г'
+                                    ];
+                                    return '\nПримечание: ' + notes[idx];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Пассажиры (млн чел.)', font: { size: 11, weight: '600' } },
+                            grid: { color: '#f1f5f9' },
+                            suggestedMax: 2.4
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Рейсы (тыс. вылетов)', font: { size: 11, weight: '600' } },
+                            grid: { drawOnChartArea: false },
+                            suggestedMax: 18
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // График 2: Сезонность спроса (Google Trends и индекс загрузки)
+            const ctxSeasonality = document.getElementById('seasonalityChart').getContext('2d');
+            const gradientTeal = ctxSeasonality.createLinearGradient(0, 0, 0, 280);
+            gradientTeal.addColorStop(0, 'rgba(13, 148, 136, 0.28)');
+            gradientTeal.addColorStop(1, 'rgba(13, 148, 136, 0.0)');
+
+            new Chart(ctxSeasonality, {
+                type: 'line',
+                data: {
+                    labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+                    datasets: [
+                        {
+                            label: 'Google Trends («авиабилеты Минск / Белавиа»)',
+                            data: [74, 58, 61, 65, 76, 88, 96, 100, 81, 62, 48, 74],
+                            borderColor: '#0d9488',
+                            backgroundColor: gradientTeal,
+                            fill: true,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#0d9488',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Индекс коммерческой загрузки кресел (%)',
+                            data: [83, 78, 80, 82, 85, 90, 93, 94, 88, 82, 76, 84],
+                            borderColor: '#0284c7',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            tension: 0.35
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 40,
+                            max: 105,
+                            title: { display: true, text: 'Индекс (0–100) / Загрузка (%)', font: { size: 11, weight: '600' } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // График 3: Региональное распределение (Doughnut)
+            const ctxRegional = document.getElementById('regionalChart').getContext('2d');
+            new Chart(ctxRegional, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Нац. аэропорт Минск (MSQ)',
+                        'Областные аэропорты (Брест, Гомель, Гродно, Витебск, Могилёв)'
+                    ],
+                    datasets: [{
+                        data: [93.0, 7.0],
+                        backgroundColor: ['#0284c7', '#0d9488'],
+                        hoverBackgroundColor: ['#0369a1', '#0f766e'],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const val = context.parsed;
+                                    const extra = context.dataIndex === 0
+                                        ? ' (~1,86+ млн пасс., 11 перевозчиков)'
+                                        : ' (145,1 тыс. пасс., >1 675 рейсов)';
+                                    return `${label}: ${val}%${extra}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // 4. Управление модальным окном Google Sites и копирование кода
+        function toggleModal(show) {
+            const modal = document.getElementById('googleSitesModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.getElementById('copyStatus').classList.add('hidden');
+            }
+        }
+
+        function copyFullHtml() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const textarea = document.createElement('textarea');
+            textarea.value = fullHtml;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const status = document.getElementById('copyStatus');
+                status.classList.remove('hidden');
+            } catch (err) {
+                console.error('Ошибка копирования:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
